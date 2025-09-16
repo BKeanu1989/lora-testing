@@ -41,7 +41,7 @@ func (lh LoraHeader) String() string {
 	return fmt.Sprintf("Part: %d Total: %d", lh.ContentPart,lh.ContentTotal)
 }
 
-func ParseUDPMessage(msg string) (LoraRequestMessage, error) {
+func ParseStringUDPMessage(msg string) (LoraRequestMessage, error) {
 	var loraMsg LoraRequestMessage
 
 	// Regex for Part and Total

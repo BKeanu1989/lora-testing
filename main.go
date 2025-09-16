@@ -36,30 +36,33 @@ func main() {
 	uid := uuid.NewString()
 	foo := helpers.NewChunkedReader(f, maxSizeBytes, uid)
 
-	mes := ""
-	fmt.Println("bbefore",)
+	// mes := ""
+	// need to copy to initiate read of buffer
 	io.Copy(os.Stdout, foo)
-	fmt.Println("aftter",)
 
-	fmt.Println(foo.Combined,mes)
-	fmt.Println("----")
-	for _, s := range foo.Combined {
-		converted, err := helpers.ParseUDPMessage(s)
-		if err != nil {
-			log.Fatal("cannot convert",err)
-		}
 
-		fmt.Println("connverted", converted)
-	}
-
+	fmt.Println("----Combined")
+	fmt.Println(foo.Combined)
+	
 	ctx := context.TODO()
 	context.WithTimeout(ctx, time.Duration(time.Second * 15))
 	
+	sMng := NewUDPSender()
 	for i, mes := range foo.Combined {
 		fmt.Println("read: ", i, mes)
+		converted, err := helpers.ParseStringUDPMessage(mes)
+		if err != nil {
+			log.Fatal("cannot convert",err)
+		}
+	
+		fmt.Println("connverted", converted)
+		
 		reqs := prepareMessages(mes)
 		
-		testBinary(reqs)
+		for _, v := range reqs {
+			sMng.Send(v)
+		}
+		// sMng.Send(reeq)
 		fmt.Println("we here after testtbinary")
 		
 		err = ctx.Err()
@@ -71,6 +74,54 @@ func main() {
 		fmt.Printf("hello\n")
 	case <-ctx.Done():
 	}
+}
+
+type UDPSender struct {
+	Cmd *exec.Cmd
+}
+
+func NewUDPSender() *UDPSender {
+	cmd := exec.Command("./cmd/udpsender/main", []string{"localhost:42069"}...)
+	
+	// Get stdout pipe (to read FROM the child)
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// Start the process
+	if err := cmd.Start(); err != nil {
+		log.Fatal(err)
+	}
+
+	// Reader for child stdout
+	reader := bufio.NewScanner(stdout)
+	go func() {
+		for reader.Scan() {
+			fmt.Println("process says:", reader.Text())
+		}
+	}()
+
+	return &UDPSender{
+		Cmd: cmd,
+	}
+
+
+}
+
+func (udps *UDPSender) Send(msg helpers.LoraRequestMessage) error {
+	stdin, err := udps.Cmd.StdinPipe()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Fprintln(stdin, msg)
+	
+	if err := udps.Cmd.Wait(); err != nil {
+		log.Fatal(err)
+		return err
+	}
+
+	return nil
 }
 
 func testBinary(mes []helpers.LoraRequestMessage) {
@@ -110,7 +161,7 @@ func testBinary(mes []helpers.LoraRequestMessage) {
 }
 	
 
-func getLinesChannel(f io.ReadCloser) <-chan string {
+func _getLinesChannel(f io.ReadCloser) <-chan string {
 	lines := make(chan string)
 	go func() {
 		defer f.Close()

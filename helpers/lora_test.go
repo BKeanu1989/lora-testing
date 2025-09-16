@@ -27,7 +27,7 @@ letzter
 	var parsedMessages []LoraRequestMessage
 
 	for _, raw := range rawMessages {
-		msg, err := parseUDPMessage(raw)
+		msg, err := ParseStringUDPMessage(raw)
 		if err != nil {
 			fmt.Println("Error parsing message:", err)
 			continue
