@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"lora-test-messages/helpers"
 	"math"
 	"os"
 	"os/exec"
@@ -32,11 +33,16 @@ func main() {
 	fmt.Println("=======")
 
 	// liCh := getLinesChannel(f)
-	foo := NewChunkedReader(f, maxSizeBytes, uuid.NewString())
-	
-	
-	
+	foo := helpers.NewChunkedReader(f, maxSizeBytes, uuid.NewString())
+
+	for s := range foo.Combined {
+		fmt.Println("start---")
+		fmt.Println(s)
+		fmt.Println("end---")
+
+	}
 	mes := ""
+	// fmt.Println("enddd",)
 	io.Copy(os.Stdout, foo)
 	// for line := range foo {
 		// 	fmt.Println("read: ", line)
@@ -46,7 +52,7 @@ func main() {
 		reqs := prepareMessages(mes)
 		
 		testBinary(reqs)
-		
+		fmt.Println("we here after testtbinary")
 		
 		ctx := context.TODO()
 		context.WithTimeout(ctx, time.Duration(time.Second * 15))
@@ -61,7 +67,7 @@ func main() {
 	// testBinary()
 }
 
-func testBinary(mes []LoraRequestMessage) {
+func testBinary(mes []helpers.LoraRequestMessage) {
 	cmd := exec.Command("./cmd/udpsender/main", []string{"localhost:42069"}...)
 	
 	stdin, err := cmd.StdinPipe()
@@ -132,9 +138,9 @@ func getLinesChannel(f io.ReadCloser) <-chan string {
 	return lines
 }
 
-func _getRequestMessageFromString(f io.ReadCloser) <-chan LoraRequestMessage {
+func _getRequestMessageFromString(f io.ReadCloser) <-chan helpers.LoraRequestMessage {
 
-	messages := make(chan LoraRequestMessage)
+	messages := make(chan helpers.LoraRequestMessage)
 	lines := make(chan string)
 	go func() {
 		defer f.Close()
@@ -170,97 +176,13 @@ func _getRequestMessageFromString(f io.ReadCloser) <-chan LoraRequestMessage {
 	return messages
 }
 
-type  LoraRequestMessage struct {
-	// req http.Request
-	ID string
-	Message string
-	Header LoraHeader
-	Finished bool
-	CheckSum []byte
-}
 
-type ChunkedReader struct {
-    src   io.Reader
-    buf   []byte
-    size  int
-    total int
-    part  int
-    hash  []byte
-    done  bool
-	uuid string
-}
-
-func NewChunkedReader(src io.Reader, size int, uuid string) *ChunkedReader {
-    return &ChunkedReader{
-        src:  src,
-        buf:  make([]byte, size),
-        size: size,
-		uuid: uuid,
-
-    }
-}
-
-func (cr *ChunkedReader) Read(p []byte) (int, error) {
-    if cr.done {
-        return 0, io.EOF
-    }
-
-    n, err := cr.src.Read(cr.buf)
-    if err != nil && !errors.Is(err, io.EOF) {
-        return 0, err
-    }
-
-    cr.part++
-    msg := LoraRequestMessage{
-        Header: LoraHeader{
-            ContentPart:  cr.part,
-            ContentTotal: -1, // fill later if you know
-        },
-        Message:  string(cr.buf[:n]),
-		ID: uuid.NewString(),
-        CheckSum: cr.hash,
-        Finished: errors.Is(err, io.EOF),
-    }
-
-    out := []byte(msg.String())
-    copied := copy(p, out)
-
-    if errors.Is(err, io.EOF) {
-        cr.done = true
-    }
-    return copied, nil
-}
-
-
-func (lrm LoraRequestMessage) String() string {
-	fi := ""
-	if num := lrm.Finished; lrm.Finished == false {
-		fmt.Println("", num)
-		fi = "0"
-
-	} else {
-		fi = "1"
-	}
-	return fmt.Sprintf("\n%s Done: %s\r\n%s\r\n;", lrm.Header, fi, lrm.Message)
-}
-
-type LoraHeader struct {
-	ContentPart int
-	ContentTotal int
-	// RequestLine string
-}
-
-// print 
-func (lh LoraHeader) String() string {
-	return fmt.Sprintf("Part: %d Total: %d", lh.ContentPart,lh.ContentTotal)
-}
-
-func prepareMessages(s string) []LoraRequestMessage {
+func prepareMessages(s string) []helpers.LoraRequestMessage {
 	size := len(s)
 
 	bs := getHash(s)
 	// fmt.Println("file contents hash", h)
-	var requestMessages []LoraRequestMessage
+	var requestMessages []helpers.LoraRequestMessage
 	if size > maxSizeBytes {
 		x := math.Ceil(float64(size) / float64(maxSizeBytes))
 		t := make([]string, int(x))
@@ -276,8 +198,8 @@ func prepareMessages(s string) []LoraRequestMessage {
 		}
 
 		for i,  v := range t {
-			req := LoraRequestMessage{
-				Header: LoraHeader{
+			req := helpers.LoraRequestMessage{
+				Header: helpers.LoraHeader{
 					ContentPart: i + 1,
 					ContentTotal: len(t),
 					// ContentPart: i,
