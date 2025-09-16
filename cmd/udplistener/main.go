@@ -28,6 +28,7 @@ func main() {
 		fmt.Println(err)
 		os.Exit(1)
 	}
+	// chmap := make(map[string]string, 0)
 
 	// Read from UDP listener in endless loop
 	for {
@@ -38,7 +39,7 @@ func main() {
 			return
 		}
 
-		fmt.Print("> ", string(buf[0:]))
+		fmt.Print(string(buf[0:]))
 
 		// Write back the message over UPD
 		conn.WriteToUDP([]byte("Hello UDP Client\n"), addr)

@@ -2,7 +2,9 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
+	"log"
 	"net"
 	"os"
 )
@@ -57,11 +59,26 @@ func main() {
 
 	fmt.Printf("Sending to %s. Type your message and press Enter to send. Press Ctrl+C to exit.\n", os.Args[1])
 
+	// scanner := bufio.NewScanner(os.Stdin)
+    // for scanner.Scan() {
+		//     line := scanner.Text()
+		
+		//     if line == "." {
+			//         break
+			//     }
+			//     fmt.Println(line) // or do something else with line
+			// }
 	reader := bufio.NewReader(os.Stdin)
-
 	for {
 		fmt.Print("> ")
-		message, err := reader.ReadString('\n')
+		message, err := reader.ReadBytes(';')
+		if err != nil {
+			log.Fatalf("Error reading input: %v", err)
+		}
+		// message, err := reader.ReadString(';')
+		message = bytes.TrimRight(message, "\r\n")
+		fmt.Println( "message:" , message)
+		// chmap[]
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error reading input: %v\n", err)
 			os.Exit(1)
@@ -73,6 +90,6 @@ func main() {
 			os.Exit(1)
 		}
 
-		fmt.Printf("Message sent: %s", message)
+		fmt.Printf("Message sent: %s\n", message)
 	}
 }
