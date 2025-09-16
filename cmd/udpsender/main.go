@@ -13,9 +13,12 @@ import (
 
 
 func main() {
-	serverAddr := "localhost:42069"
+	if len(os.Args) == 1 {
+		fmt.Println("Please provide host:port")
+		os.Exit(1)
+	}
 
-	udpAddr, err := net.ResolveUDPAddr("udp", serverAddr)
+	udpAddr, err := net.ResolveUDPAddr("udp", os.Args[1])
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error resolving UDP address: %v\n", err)
 		os.Exit(1)
@@ -28,7 +31,7 @@ func main() {
 	}
 	defer conn.Close()
 
-	fmt.Printf("Sending to %s. Type your message and press Enter to send. Press Ctrl+C to exit.\n", serverAddr)
+	fmt.Printf("Sending to %s. Type your message and press Enter to send. Press Ctrl+C to exit.\n", os.Args[1])
 
 	reader := bufio.NewReader(os.Stdin)
 
