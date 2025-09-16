@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"lora-test-messages/helpers"
 	"net"
 	"os"
 )
@@ -31,6 +32,7 @@ func main() {
 	// chmap := make(map[string]string, 0)
 
 	// Read from UDP listener in endless loop
+	results := make([]helpers.LoraRequestMessage, 0)
 	for {
 		var buf [512]byte
 		_, addr, err := conn.ReadFromUDP(buf[0:])
@@ -39,7 +41,9 @@ func main() {
 			return
 		}
 
-		fmt.Print(string(buf[0:]))
+		fmt.Println(string(buf[0:]))
+		foo, err := helpers.ParseUDPMessage(string(buf[0:]))
+		results = append(results, foo)
 
 		// Write back the message over UPD
 		conn.WriteToUDP([]byte("Hello UDP Client\n"), addr)

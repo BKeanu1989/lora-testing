@@ -34,39 +34,43 @@ func main() {
 
 	// liCh := getLinesChannel(f)
 	uid := uuid.NewString()
-	// fmt.Println("-----", len(f))
 	foo := helpers.NewChunkedReader(f, maxSizeBytes, uid)
 
 	mes := ""
-	// fmt.Println("enddd",)
+	fmt.Println("bbefore",)
 	io.Copy(os.Stdout, foo)
-	for s := range foo.Combined {
-		fmt.Println("AFTER COPY - start---")
-		fmt.Println(s)
-		fmt.Println("end---")
+	fmt.Println("aftter",)
 
+	fmt.Println(foo.Combined,mes)
+	fmt.Println("----")
+	for _, s := range foo.Combined {
+		converted, err := helpers.ParseUDPMessage(s)
+		if err != nil {
+			log.Fatal("cannot convert",err)
+		}
+
+		fmt.Println("connverted", converted)
 	}
-	// for line := range foo {
-		// 	fmt.Println("read: ", line)
-		// 	// mes += line + "\n"
-		// }
-		
+
+	ctx := context.TODO()
+	context.WithTimeout(ctx, time.Duration(time.Second * 15))
+	
+	for i, mes := range foo.Combined {
+		fmt.Println("read: ", i, mes)
 		reqs := prepareMessages(mes)
 		
 		testBinary(reqs)
 		fmt.Println("we here after testtbinary")
 		
-		ctx := context.TODO()
-		context.WithTimeout(ctx, time.Duration(time.Second * 15))
-		select {
-		case <-time.After(10 * time.Second):
-			fmt.Printf("hello\n")
-		case <-ctx.Done():
-		}
 		err = ctx.Err()
 		fmt.Println("context err:", err)
-	
-	// testBinary()
+	}
+
+	select {
+	case <-time.After(10 * time.Second):
+		fmt.Printf("hello\n")
+	case <-ctx.Done():
+	}
 }
 
 func testBinary(mes []helpers.LoraRequestMessage) {
@@ -97,10 +101,7 @@ func testBinary(mes []helpers.LoraRequestMessage) {
 	}()
 
 	for _, v := range mes {
-		fmt.Fprintln(stdin, "test message stdin")
 		fmt.Fprintln(stdin, v)
-		// foo := strings.NewReader(v.String())
-		// getRequestMessageFromString(foo)
 	}
 
 	if err := cmd.Wait(); err != nil {

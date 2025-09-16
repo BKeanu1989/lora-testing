@@ -26,8 +26,7 @@ type LoraHeader struct {
 
 func (lrm LoraRequestMessage) String() string {
 	fi := ""
-	if num := lrm.Finished; lrm.Finished == false {
-		fmt.Println("", num)
+	if lrm.Finished == false {
 		fi = "0"
 
 	} else {
@@ -42,7 +41,7 @@ func (lh LoraHeader) String() string {
 	return fmt.Sprintf("Part: %d Total: %d", lh.ContentPart,lh.ContentTotal)
 }
 
-func parseUDPMessage(msg string) (LoraRequestMessage, error) {
+func ParseUDPMessage(msg string) (LoraRequestMessage, error) {
 	var loraMsg LoraRequestMessage
 
 	// Regex for Part and Total

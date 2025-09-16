@@ -38,6 +38,10 @@ func (cr *ChunkedReader) Read(p []byte) (int, error) {
     if err != nil && !errors.Is(err, io.EOF) {
         return 0, err
     }
+	// TODO: this check leads to a hang
+	// if errors.Is(err, io.EOF) {
+	// 	return 0, nil
+	// }
 
     cr.part++
     msg := LoraRequestMessage{
@@ -51,13 +55,18 @@ func (cr *ChunkedReader) Read(p []byte) (int, error) {
         Finished: errors.Is(err, io.EOF),
     }
 
-	cr.Combined = append(cr.Combined, msg.String())
+	if !errors.Is(err, io.EOF) {
+		cr.Combined = append(cr.Combined, msg.String())
+	}
 
     out := []byte(msg.String())
     copied := copy(p, out)
 
     if errors.Is(err, io.EOF) {
         cr.done = true
+		// remove lastt part
+		// so called done
+		// cr.Combined = cr.Combined[0:len(cr.Combined)]
     }
     return copied, nil
 }
