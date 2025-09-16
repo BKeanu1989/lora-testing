@@ -1,57 +1,114 @@
 package main
 
 import (
-	"context"
+	"bufio"
 	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
 	"log"
 	"math"
-	"os"
+	"os/exec"
 	"strings"
-	"time"
 )
 
 const inputMessage = "message.txt"
 const maxSizeBytes = 45
 
 func main() {
-	fmt.Println("hello world")
-	f, err := os.Open(inputMessage)
-	if err != nil {
-		log.Fatalf("couldn't open %s", inputMessage)
-	}
-	defer f.Close()
+	// fmt.Println("hello world")
+	// f, err := os.Open(inputMessage)
+	// if err != nil {
+	// 	log.Fatalf("couldn't open %s", inputMessage)
+	// }
+	// defer f.Close()
 
-	fmt.Println("reading data from ", inputMessage)
-	fmt.Println("=======")
+	// fmt.Println("reading data from ", inputMessage)
+	// fmt.Println("=======")
 
-	liCh := getLinesChannel(f)
+	// liCh := getLinesChannel(f)
 
-	mes := ""
-	for line := range liCh {
-		fmt.Println("read: ", line)
-		mes += line + "\n"
-	}
+	// mes := ""
+	// for line := range liCh {
+	// 	fmt.Println("read: ", line)
+	// 	mes += line + "\n"
+	// }
 
-	sendMessage(mes)
+	// sendMessage(mes)
 
 
 	
-	ctx := context.TODO()
-	context.WithTimeout(ctx, time.Duration(time.Second * 15))
-	select {
-	case <-time.After(10 * time.Second):
-		fmt.Printf("hello\n")
-	case <-ctx.Done():
-	}
+	// ctx := context.TODO()
+	// context.WithTimeout(ctx, time.Duration(time.Second * 15))
+	// select {
+	// case <-time.After(10 * time.Second):
+	// 	fmt.Printf("hello\n")
+	// case <-ctx.Done():
+	// }
 
-	err = ctx.Err()
-	fmt.Println("context err:", err)
+	// err = ctx.Err()
+	// fmt.Println("context err:", err)
 
+
+	
+	testBinary()
 }
 
+func testBinary() {
+	// var stdout bytes.Buffer
+	// var stderr bytes.Buffer
+	
+
+	cmd := exec.Command("./cmd/udpsender/main", []string{"localhost:42069", "test?"}...)
+	
+	// cmd.Stdout = &stdout
+	// cmd.Stderr = &stderr
+	// if err := cmd.Run(); err != nil {
+		// 	fmt.Println("stdout:", stdout.String())
+		// 	fmt.Println("stderr:", stderr.String())
+		// 	log.Fatal("error",err)
+		// }
+		
+	// Get stdin pipe (to write TO the child)
+		stdin, err := cmd.StdinPipe()
+		if err != nil {
+			log.Fatal(err)
+		}
+	
+		// Get stdout pipe (to read FROM the child)
+		stdout, err := cmd.StdoutPipe()
+		if err != nil {
+			log.Fatal(err)
+		}
+	
+		// Start the process
+		if err := cmd.Start(); err != nil {
+			log.Fatal(err)
+		}
+	
+		// Reader for child stdout
+		reader := bufio.NewScanner(stdout)
+		go func() {
+			for reader.Scan() {
+				fmt.Println("child says:", reader.Text())
+			}
+		}()
+	
+		// Write to child stdin
+		fmt.Fprintln(stdin, "hello from parent")
+		fmt.Fprintln(stdin, "another line")
+	
+		// Optional: close stdin if you’re done writing
+		// stdin.Close()
+	
+		// Wait for process to exit
+		if err := cmd.Wait(); err != nil {
+			log.Fatal(err)
+		}
+		
+		
+	}
+	
 
 func getLinesChannel(f io.ReadCloser) <-chan string {
 	lines := make(chan string)
