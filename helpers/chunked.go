@@ -4,8 +4,6 @@ import (
 	"errors"
 	"io"
 	"strings"
-
-	"github.com/google/uuid"
 )
 
 
@@ -48,7 +46,7 @@ func (cr *ChunkedReader) Read(p []byte) (int, error) {
             ContentTotal: -1, // fill later if you know
         },
         Message:  string(cr.buf[:n]),
-		ID: uuid.NewString(),
+		ID: cr.uuid,
         CheckSum: cr.hash,
         Finished: errors.Is(err, io.EOF),
     }

@@ -33,17 +33,19 @@ func main() {
 	fmt.Println("=======")
 
 	// liCh := getLinesChannel(f)
-	foo := helpers.NewChunkedReader(f, maxSizeBytes, uuid.NewString())
+	uid := uuid.NewString()
+	// fmt.Println("-----", len(f))
+	foo := helpers.NewChunkedReader(f, maxSizeBytes, uid)
 
+	mes := ""
+	// fmt.Println("enddd",)
+	io.Copy(os.Stdout, foo)
 	for s := range foo.Combined {
-		fmt.Println("start---")
+		fmt.Println("AFTER COPY - start---")
 		fmt.Println(s)
 		fmt.Println("end---")
 
 	}
-	mes := ""
-	// fmt.Println("enddd",)
-	io.Copy(os.Stdout, foo)
 	// for line := range foo {
 		// 	fmt.Println("read: ", line)
 		// 	// mes += line + "\n"
