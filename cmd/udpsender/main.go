@@ -43,6 +43,69 @@ func main() {
 		os.Exit(1)
 	}
 
+	if len(os.Args) < 3 {
+		
+		if os.Args[2] != "stdin" || os.Args[2] != "args" {
+			fmt.Println(os.Args[2], "wrong usage")
+		}
+	}
+
+
+	switch mode := os.Args[2]; mode {
+	case "args":
+		fmt.Println("new way")
+		break
+	case "stdin":
+		fmt.Println("old way")
+		udpsender, err := NewUDPSender(os.Args[1])
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error dialing UDP: %v\n", err)
+			os.Exit(1)
+		}
+		defer udpsender.Conn.Close()
+	
+		fmt.Printf("Sending to %s. Type your message and press Enter to send. Press Ctrl+C to exit.\n", os.Args[1])
+	
+		// scanner := bufio.NewScanner(os.Stdin)
+		// for scanner.Scan() {
+			//     line := scanner.Text()
+			
+			//     if line == "." {
+				//         break
+				//     }
+				//     fmt.Println(line) // or do something else with line
+				// }
+		reader := bufio.NewReader(os.Stdin)
+		for {
+			fmt.Print("> ")
+			message, err := reader.ReadBytes(';')
+			if err != nil {
+				log.Fatalf("Error reading input: %v", err)
+			}
+			// message, err := reader.ReadString(';')
+			message = bytes.TrimRight(message, "\r\n")
+			fmt.Println( "message:" , message)
+			// chmap[]
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error reading input: %v\n", err)
+				os.Exit(1)
+			}
+	
+			_, err = udpsender.Conn.Write([]byte(message))
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "Error sending message: %v\n", err)
+				os.Exit(1)
+			}
+	
+			fmt.Printf("Message sent: %s\n", message)
+		}
+		break
+	default:
+		log.Fatal("wtf")
+	}
+
+	return
+
 	// udpAddr, err := net.ResolveUDPAddr("udp", os.Args[1])
 	// if err != nil {
 	// 	fmt.Fprintf(os.Stderr, "Error resolving UDP address: %v\n", err)
@@ -50,46 +113,4 @@ func main() {
 	// }
 
 	// conn, err := net.DialUDP("udp", nil, udpAddr)
-	udpsender, err := NewUDPSender(os.Args[1])
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error dialing UDP: %v\n", err)
-		os.Exit(1)
-	}
-	defer udpsender.Conn.Close()
-
-	fmt.Printf("Sending to %s. Type your message and press Enter to send. Press Ctrl+C to exit.\n", os.Args[1])
-
-	// scanner := bufio.NewScanner(os.Stdin)
-    // for scanner.Scan() {
-		//     line := scanner.Text()
-		
-		//     if line == "." {
-			//         break
-			//     }
-			//     fmt.Println(line) // or do something else with line
-			// }
-	reader := bufio.NewReader(os.Stdin)
-	for {
-		fmt.Print("> ")
-		message, err := reader.ReadBytes(';')
-		if err != nil {
-			log.Fatalf("Error reading input: %v", err)
-		}
-		// message, err := reader.ReadString(';')
-		message = bytes.TrimRight(message, "\r\n")
-		fmt.Println( "message:" , message)
-		// chmap[]
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error reading input: %v\n", err)
-			os.Exit(1)
-		}
-
-		_, err = udpsender.Conn.Write([]byte(message))
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error sending message: %v\n", err)
-			os.Exit(1)
-		}
-
-		fmt.Printf("Message sent: %s\n", message)
-	}
 }

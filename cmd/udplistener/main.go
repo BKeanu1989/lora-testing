@@ -42,7 +42,7 @@ func main() {
 		}
 
 		fmt.Println(string(buf[0:]))
-		foo, err := helpers.ParseUDPMessage(string(buf[0:]))
+		foo, err := helpers.ParseRequestStringUDPMessage(string(buf[0:]))
 		results = append(results, foo)
 
 		// Write back the message over UPD

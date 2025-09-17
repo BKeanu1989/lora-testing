@@ -1,7 +1,10 @@
 package helpers
 
 import (
+	"bufio"
+	"bytes"
 	"fmt"
+	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
@@ -41,7 +44,51 @@ func (lh LoraHeader) String() string {
 	return fmt.Sprintf("Part: %d Total: %d", lh.ContentPart,lh.ContentTotal)
 }
 
-func ParseStringUDPMessage(msg string) (LoraRequestMessage, error) {
+
+func NewUDPSender(msgs []LoraRequestMessage) (error) {
+	messageArgs := []string{"localhost:42069", "args"}
+
+	for _, msg := range msgs {
+		messageArgs = append(messageArgs, msg.String())
+	}
+	cmd := exec.Command("./cmd/udpsender/main", messageArgs...)
+	// cmd := exec.Command("./cmd/udpsender/main", messageArgs...)
+	
+		var stdoutBuf, stderrBuf bytes.Buffer
+	stdoutPipe, err := cmd.StdoutPipe()
+	if err != nil {
+		return fmt.Errorf("stdout pipe error: %w", err)
+	}
+	cmd.Stderr = &stderrBuf
+
+	// start process
+	if err := cmd.Start(); err != nil {
+		return fmt.Errorf("start error: %w", err)
+	}
+
+	// read stdout asynchronously
+	scanner := bufio.NewScanner(stdoutPipe)
+	go func() {
+		for scanner.Scan() {
+			line := scanner.Text()
+			stdoutBuf.WriteString(line + "\n")
+			fmt.Println("process says:", line)
+		}
+	}()
+
+	// wait for process to finish
+	if err := cmd.Wait(); err != nil {
+		return fmt.Errorf("process error: %w\nstderr: %s", err, stderrBuf.String())
+	}
+
+	// you can now use stdoutBuf.String()
+	fmt.Println("all output:\n", stdoutBuf.String())
+
+	return nil
+}
+
+
+func ParseRequestStringUDPMessage(msg string) (LoraRequestMessage, error) {
 	var loraMsg LoraRequestMessage
 
 	// Regex for Part and Total

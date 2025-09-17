@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"fmt"
+	"io"
 	"strings"
 	"testing"
 )
@@ -22,8 +23,8 @@ a
 letzter
 ;`)
 
-
-	lbub, err := ParseStringUDPMessage(ti)
+	content, err := io.ReadAll(ti)
+	lbub, err := ParseRequestStringUDPMessage(string(content))
 	if err != nil {
 		t.Fatal("chunked messages failed")
 	}

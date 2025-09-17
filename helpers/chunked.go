@@ -17,7 +17,8 @@ type ChunkedReader struct {
     hash  []byte
     done  bool
 	uuid string
-	Combined []string
+	RequestString []string
+	body []byte
 }
 
 func NewChunkedReader(src io.Reader, size int, uuid string) *ChunkedReader {
@@ -26,7 +27,8 @@ func NewChunkedReader(src io.Reader, size int, uuid string) *ChunkedReader {
         buf:  make([]byte, 40),
         size: size,
 		uuid: uuid,
-		Combined: make([]string, 0),
+		RequestString: make([]string, 0),
+		body: make([]byte, 0),
     }
 }
 
@@ -57,7 +59,8 @@ func (cr *ChunkedReader) Read(p []byte) (int, error) {
     }
 
 	// if !errors.Is(err, io.EOF) {
-		cr.Combined = append(cr.Combined, msg.String())
+		cr.RequestString = append(cr.RequestString, msg.String())
+		cr.body = append(cr.body, cr.buf[:n]...)
 	// }
 
     out := []byte(msg.String())
@@ -66,17 +69,17 @@ func (cr *ChunkedReader) Read(p []byte) (int, error) {
     if errors.Is(err, io.EOF) {
         cr.done = true
 
-		for i := range cr.Combined {
-			cr.Combined[i] = strings.Replace(cr.Combined[i], "Total: -1", fmt.Sprintf("Total: %d", i+1), 1)
+		for i := range cr.RequestString {
+			cr.RequestString[i] = strings.Replace(cr.RequestString[i], "Total: -1", fmt.Sprintf("Total: %d", len(cr.RequestString)), 1)
+			cr.hash = GetHash2(cr.body)
 		}
-		// for _, c := range cr.Combined {
 
-		// }
-		// remove lastt part
-		// so called done
-		// cr.Combined = cr.Combined[0:len(cr.Combined)]
     }
     return copied, nil
+}
+
+func (cr *ChunkedReader) Body() []byte {
+	return cr.body
 }
 
 func ChunkedMessages(r io.Reader, size int) ([]string, error) {

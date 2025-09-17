@@ -42,89 +42,43 @@ func main() {
 
 
 	fmt.Println("----Combined")
-	fmt.Println(foo.Combined)
+	fmt.Println(foo.RequestString)
 	
 	ctx := context.TODO()
 	context.WithTimeout(ctx, time.Duration(time.Second * 15))
-	
-	sMng := NewUDPSender()
-	for i, mes := range foo.Combined {
-		fmt.Println("read: ", i, mes)
-		converted, err := helpers.ParseStringUDPMessage(mes)
+	cmsgs := []helpers.LoraRequestMessage{}
+	for _, mes := range foo.RequestString {
+		// fmt.Println("read: ", i, mes)
+		converted, err := helpers.ParseRequestStringUDPMessage(mes)
 		if err != nil {
 			log.Fatal("cannot convert",err)
 		}
 	
-		fmt.Println("connverted", converted)
-		
-		reqs := prepareMessages(mes)
-		
-		for _, v := range reqs {
-			sMng.Send(v)
-		}
-		// sMng.Send(reeq)
-		fmt.Println("we here after testtbinary")
-		
-		err = ctx.Err()
-		fmt.Println("context err:", err)
+		cmsgs = append(cmsgs, converted)
 	}
 
+	helpers.NewUDPSender(cmsgs)
+	
 	select {
 	case <-time.After(10 * time.Second):
-		fmt.Printf("hello\n")
+		fmt.Printf("bye bye\n")
 	case <-ctx.Done():
 	}
+	err = ctx.Err()
+	fmt.Println("context err:", err)
 }
 
 type UDPSender struct {
 	Cmd *exec.Cmd
 }
 
-func NewUDPSender() *UDPSender {
-	cmd := exec.Command("./cmd/udpsender/main", []string{"localhost:42069"}...)
-	
-	// Get stdout pipe (to read FROM the child)
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		log.Fatal(err)
-	}
 
-	// Start the process
-	if err := cmd.Start(); err != nil {
-		log.Fatal(err)
-	}
-
-	// Reader for child stdout
-	reader := bufio.NewScanner(stdout)
-	go func() {
-		for reader.Scan() {
-			fmt.Println("process says:", reader.Text())
-		}
-	}()
-
-	return &UDPSender{
-		Cmd: cmd,
-	}
-
-
-}
-
-func (udps *UDPSender) Send(msg helpers.LoraRequestMessage) error {
-	stdin, err := udps.Cmd.StdinPipe()
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Fprintln(stdin, msg)
-	
-	if err := udps.Cmd.Wait(); err != nil {
-		log.Fatal(err)
-		return err
-	}
+func (udps *UDPSender) Send(msg []helpers.LoraRequestMessage) error {
 
 	return nil
 }
 
-func testBinary(mes []helpers.LoraRequestMessage) {
+func _testBinary(mes []helpers.LoraRequestMessage) {
 	cmd := exec.Command("./cmd/udpsender/main", []string{"localhost:42069"}...)
 	
 	stdin, err := cmd.StdinPipe()
@@ -231,10 +185,10 @@ func _getRequestMessageFromString(f io.ReadCloser) <-chan helpers.LoraRequestMes
 }
 
 
-func prepareMessages(s string) []helpers.LoraRequestMessage {
+func _prepareMessages(s string) []helpers.LoraRequestMessage {
 	size := len(s)
 
-	bs := getHash(s)
+	bs := helpers.GetHash2(s)
 	// fmt.Println("file contents hash", h)
 	var requestMessages []helpers.LoraRequestMessage
 	if size > maxSizeBytes {
@@ -277,4 +231,3 @@ func getHash(s string) []byte {
 
 	return bs
 }
-
