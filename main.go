@@ -46,22 +46,24 @@ func main() {
 	
 	ctx := context.TODO()
 	context.WithTimeout(ctx, time.Duration(time.Second * 15))
-	cmsgs := []helpers.LoraRequestMessage{}
-	for _, mes := range foo.RequestString {
+	// cmsgs := []helpers.LoraRequestMessage{}
+	// for _, mes := range foo.RequestString {
 		// fmt.Println("read: ", i, mes)
-		converted, err := helpers.ParseRequestStringUDPMessage(mes)
-		if err != nil {
-			log.Fatal("cannot convert",err)
-		}
+		// converted, err := helpers.ParseRequestStringUDPMessage(mes)
+		// if err != nil {
+		// 	log.Fatal("cannot convert",err)
+		// }
 	
-		cmsgs = append(cmsgs, converted)
-	}
+		// cmsgs = append(cmsgs, converted)
+	// }
+	
 
-	err = helpers.NewUDPSender(cmsgs)
-	if err != nil {
-		log.Fatal("couldnt use binary",err)
-	}
+	// for i, v := range cmsgs {
+	// 	fmt.Printf("\n---\nindex: %d, v: %s\n---\n", i, v)
+	// }
 	
+	helpers.NewBinarySender(foo.RequestString)
+
 	select {
 	case <-time.After(10 * time.Second):
 		fmt.Printf("bye bye\n")

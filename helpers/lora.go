@@ -34,7 +34,7 @@ func (lrm LoraRequestMessage) String() string {
 	} else {
 		fi = "1"
 	}
-	return fmt.Sprintf("\n%s Done: %s\r\nUUID:%s\n%s\r\n;", lrm.Header, fi,lrm.ID, lrm.Message)
+	return fmt.Sprintf("%s Done: %s\r\nUUID:%s\n%s\r\n;", lrm.Header, fi,lrm.ID, lrm.Message)
 }
 
 

@@ -38,22 +38,20 @@ func NewUDPSender(host_and_port string) (*UDPSender, error) {
 }
 
 func main() {
-	if len(os.Args) == 1 {
-		fmt.Println("Please provide host:port")
+	if len(os.Args) < 3 {
+		fmt.Println("Usage: ./udpsender host:port [stdin|args] <messages...>")
 		os.Exit(1)
 	}
 
-	if len(os.Args) < 3 {
-		
-		if os.Args[2] != "stdin" && os.Args[2] != "args" {
-			fmt.Println(os.Args[2], "wrong usage")
-		}
+	if os.Args[2] != "stdin" && os.Args[2] != "args" {
+		fmt.Println(os.Args[2], "wrong usage")
+		os.Exit(1)
 	}
-
 
 	switch mode := os.Args[2]; mode {
 	case "args":
 		fmt.Println("new way")
+		
 		break
 	case "stdin":
 		fmt.Println("old way")

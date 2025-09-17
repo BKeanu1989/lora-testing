@@ -29,3 +29,44 @@ func GetHash2(s any) []byte {
 
 	return []byte{}
 }
+
+
+type StreamBuilder struct {
+	ch    chan int
+	done  chan struct{}
+	final []int
+}
+
+// NewStreamBuilder creates the builder with buffered/unbuffered channel
+func NewStreamBuilder(buffer int) *StreamBuilder {
+	sb := &StreamBuilder{
+		ch:   make(chan int, buffer),
+		done: make(chan struct{}),
+	}
+	// Start a consumer goroutine
+	go func() {
+		for v := range sb.ch {
+			sb.final = append(sb.final, v)
+		}
+		close(sb.done)
+	}()
+	return sb
+}
+
+// Add pushes a value into the stream
+func (sb *StreamBuilder) Add(v int) *StreamBuilder {
+	sb.ch <- v
+	return sb
+}
+
+// Close closes the input and waits for completion
+func (sb *StreamBuilder) Close() *StreamBuilder {
+	close(sb.ch)
+	<-sb.done
+	return sb
+}
+
+// Result returns the built slice
+func (sb *StreamBuilder) Result() []int {
+	return sb.final
+}
