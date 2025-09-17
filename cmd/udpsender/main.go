@@ -45,7 +45,7 @@ func main() {
 
 	if len(os.Args) < 3 {
 		
-		if os.Args[2] != "stdin" || os.Args[2] != "args" {
+		if os.Args[2] != "stdin" && os.Args[2] != "args" {
 			fmt.Println(os.Args[2], "wrong usage")
 		}
 	}

@@ -57,7 +57,10 @@ func main() {
 		cmsgs = append(cmsgs, converted)
 	}
 
-	helpers.NewUDPSender(cmsgs)
+	err = helpers.NewUDPSender(cmsgs)
+	if err != nil {
+		log.Fatal("couldnt use binary",err)
+	}
 	
 	select {
 	case <-time.After(10 * time.Second):

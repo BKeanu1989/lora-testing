@@ -1,7 +1,6 @@
 package helpers
 
 import (
-	"bufio"
 	"bytes"
 	"fmt"
 	"os/exec"
@@ -55,10 +54,10 @@ func NewUDPSender(msgs []LoraRequestMessage) (error) {
 	// cmd := exec.Command("./cmd/udpsender/main", messageArgs...)
 	
 		var stdoutBuf, stderrBuf bytes.Buffer
-	stdoutPipe, err := cmd.StdoutPipe()
-	if err != nil {
-		return fmt.Errorf("stdout pipe error: %w", err)
-	}
+	// stdoutPipe, err := cmd.StdoutPipe()
+	// if err != nil {
+	// 	return fmt.Errorf("stdout pipe error: %w", err)
+	// }
 	cmd.Stderr = &stderrBuf
 
 	// start process
@@ -67,14 +66,14 @@ func NewUDPSender(msgs []LoraRequestMessage) (error) {
 	}
 
 	// read stdout asynchronously
-	scanner := bufio.NewScanner(stdoutPipe)
-	go func() {
-		for scanner.Scan() {
-			line := scanner.Text()
-			stdoutBuf.WriteString(line + "\n")
-			fmt.Println("process says:", line)
-		}
-	}()
+	// scanner := bufio.NewScanner(stdoutPipe)
+	// go func() {
+	// 	for scanner.Scan() {
+	// 		line := scanner.Text()
+	// 		stdoutBuf.WriteString(line + "\n")
+	// 		fmt.Println("process says:", line)
+	// 	}
+	// }()
 
 	// wait for process to finish
 	if err := cmd.Wait(); err != nil {
