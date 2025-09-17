@@ -3,8 +3,12 @@ package helpers
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"fmt"
+	"log"
+	"os"
 	"os/exec"
+	"path/filepath"
 )
 
 func NewBinarySender(msgs []string) error {
@@ -12,10 +16,24 @@ func NewBinarySender(msgs []string) error {
 	messageArgs := []string{"localhost:42069", "send"}
 	for _, msg := range msgs {
 		messageArgs = append(messageArgs, msg+";") // add semicolon so nc shows full message
+		// messageArgs = append(messageArgs, msg+";") // add semicolon so nc shows full message
 	}
+	
+	ex, err := os.Executable()
+    if err != nil {
+        panic(err)
+    }
+    exPath := filepath.Dir(ex)
+    fmt.Println(exPath)
+	localFilePath := "/Users/devkev/Learning/split-messages-lora-test/cmd/lorasender/lorasender"
+	// os.
+	if _, err := os.Stat(localFilePath); errors.Is(err, os.ErrNotExist) {
+		log.Fatal("file executable does nott exist")
+	}
+	fmt.Println("localfilepath exists", localFilePath)
+	cmd := exec.Command(localFilePath, messageArgs...)
 
-	cmd := exec.Command("../lorasender", messageArgs...)
-
+	// os.di
 	// capture stdout + stderr
 	var stderrBuf bytes.Buffer
 	// var stdoutBuf, stderrBuf bytes.Buffer

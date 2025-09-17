@@ -1,0 +1,47 @@
+package main
+
+import (
+	"fmt"
+	// "lora-test-messages/db"
+
+	"net"
+)
+
+
+func main() {
+    addr, _ := net.ResolveUDPAddr("udp", ":42069")
+    conn, _ := net.ListenUDP("udp", addr)
+    defer conn.Close()
+
+	rcvMng := NewLoraReceiverManager(10)
+	// defer close(rcvMng.Messages)
+    for {
+		buf := make([]byte, 52)
+		n, remote, err := conn.ReadFromUDP(buf)
+		if err != nil {
+			fmt.Println("read error:", err)
+			continue
+		}
+
+		incMsg := string(buf[:n])
+		fmt.Printf("From %s: %s\n", remote, incMsg)
+
+		// push into manager
+		rcvMng.Add(incMsg)
+
+		// listen for messages or done in a dedicated loop
+		select {
+		// case message, ok := <-rcvMng.MessageChan:
+		// 	if !ok {
+		// 		fmt.Println("Message channel closed")
+		// 		return
+		// 	}
+		// 	fmt.Println("message", message)
+
+		case <-rcvMng.Done:
+			fmt.Println("done")
+			rcvMng.Close()
+			return
+		}
+}
+}

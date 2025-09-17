@@ -70,3 +70,14 @@ func (sb *StreamBuilder) Close() *StreamBuilder {
 func (sb *StreamBuilder) Result() []int {
 	return sb.final
 }
+
+
+func example() {
+	sb := NewStreamBuilder(0).
+		Add(1).
+		Add(2).
+		Add(3).
+		Close()
+
+	fmt.Println("Built:", sb.Result()) // → Built: [1 2 3]
+}
