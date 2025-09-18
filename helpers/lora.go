@@ -2,7 +2,9 @@ package helpers
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os/exec"
 	"regexp"
@@ -67,18 +69,48 @@ func (c CmdAdapter) SendText(s string) error {
 	return nil
 }
 
-func (l *LibraryAdapter) SendRequestString(s string) error {
+func (l *LibraryAdapter) SendRequestString(s string) (error) {
 	fmt.Printf("\nnLibrary adapter called. with: %s\n", s)
+	reader := strings.NewReader(s)
 
+
+	buf := make([]byte, 40)
 	
-	defer l.Conn.Close()
+	for i := 0; i < 2; i++{
+		
+		n, err := reader.Read(buf)
+			if err != nil && !errors.Is(err, io.EOF) {
+			return err
+		}
+		if err != nil {
+			if err != io.EOF {
+				fmt.Println("read error")
+				return err
+			}
+			break
+			// return nil
+		}
+		fmt.Printf("sending (arg): %s, %d\n", string(buf[:n]),n)
 
-	fmt.Println("sending (arg): %s", s)
-	_, err := l.Conn.Write([]byte(s))
-	if err != nil {
-		fmt.Println("couldnt write")
-		return err
+		fmt.Println("sending (arg): %s", s)
+		_, err = l.Conn.Write(buf[:n])
+		// _, err := l.Conn.Write([]byte(s))
+		if err != nil {
+			fmt.Println("couldnt write")
+			return err
+		}
+
 	}
+
+	// defer l.Conn.Close()
+
+	// fmt.Println("sending (arg): %s", s)
+	// _, err = l.Conn.Write([]byte(s))
+	// // _, err := l.Conn.Write([]byte(s))
+	// if err != nil {
+	// 	fmt.Println("couldnt write")
+	// 	return err
+	// }
 
 
 	return nil

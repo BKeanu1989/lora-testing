@@ -65,7 +65,7 @@ func main() {
 	// helpers.NewBinarySender(foo.RequestString)
 	for _, v := range foo.RequestString {
 		ada := helpers.NewLoraSenderAdapter("localhost:42069")
-
+		fmt.Println(len(v))
 		err := ada.LibAdapter.SendRequestString(v)
 		if err != nil {
 			log.Fatal("couldlnt send message")
