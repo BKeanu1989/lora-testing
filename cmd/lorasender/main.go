@@ -5,27 +5,9 @@ import (
 	"bytes"
 	"fmt"
 	"log"
-	"net"
+	"lora-test-messages/helpers"
 	"os"
 )
-
-type UDPConnection struct {
-	Conn *net.UDPConn
-}
-
-func NewUDPConnection(hostAndPort string) (*UDPConnection, error) {
-	udpAddr, err := net.ResolveUDPAddr("udp", hostAndPort)
-	if err != nil {
-		return nil, fmt.Errorf("resolving UDP address: %w", err)
-	}
-
-	conn, err := net.DialUDP("udp", nil, udpAddr)
-	if err != nil {
-		return nil, fmt.Errorf("dialing UDP: %w", err)
-	}
-
-	return &UDPConnection{Conn: conn}, nil
-}
 
 func usage() {
 	fmt.Println(`Usage:
@@ -40,16 +22,18 @@ Examples:
 }
 
 func main() {
+	fmt.Println("lorasender started")
 	if len(os.Args) < 3 {
 		usage()
 	}
 
 	cmd := os.Args[1]
 	hostAndPort := os.Args[2]
-
-	udpsender, err := NewUDPConnection(hostAndPort)
+	fmt.Println("os args", os.Args)
+	udpsender, err := helpers.NewUDPConnection(hostAndPort)
+	log.Fatal(hostAndPort)
 	if err != nil {
-		log.Fatalf("Error setting up UDP sender: %v", err)
+		log.Fatalf("Error setting up UDP sender: (%s)\n args: %v\n\n -- %v", hostAndPort, os.Args,err)
 	}
 	defer udpsender.Conn.Close()
 

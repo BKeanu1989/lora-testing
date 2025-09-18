@@ -3,6 +3,7 @@ package helpers
 import (
 	"crypto/sha256"
 	"fmt"
+	"net"
 )
 
 
@@ -28,6 +29,24 @@ func GetHash2(s any) []byte {
 	}
 
 	return []byte{}
+}
+
+type UDPConnection struct {
+	Conn *net.UDPConn
+}
+
+func NewUDPConnection(hostAndPort string) (*UDPConnection, error) {
+	udpAddr, err := net.ResolveUDPAddr("udp", hostAndPort)
+	if err != nil {
+		return nil, fmt.Errorf("resolving UDP address: %w", err)
+	}
+
+	conn, err := net.DialUDP("udp", nil, udpAddr)
+	if err != nil {
+		return nil, fmt.Errorf("dialing UDP: %w", err)
+	}
+
+	return &UDPConnection{Conn: conn}, nil
 }
 
 
