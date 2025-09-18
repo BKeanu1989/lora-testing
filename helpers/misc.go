@@ -35,6 +35,20 @@ type UDPConnection struct {
 	Conn *net.UDPConn
 }
 
+func NewRawUDPConnection(hostport string) (*net.UDPConn, error) {
+		udpAddr, err := net.ResolveUDPAddr("udp", hostport)
+	if err != nil {
+		return nil, fmt.Errorf("resolving UDP address: %w", err)
+	}
+
+	conn, err := net.DialUDP("udp", nil, udpAddr)
+	if err != nil {
+		return nil, fmt.Errorf("dialing UDP: %w", err)
+	}
+
+	return conn, nil
+}
+
 func NewUDPConnection(hostAndPort string) (*UDPConnection, error) {
 	udpAddr, err := net.ResolveUDPAddr("udp", hostAndPort)
 	if err != nil {

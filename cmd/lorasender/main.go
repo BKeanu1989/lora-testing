@@ -22,6 +22,17 @@ Examples:
 }
 
 func main() {
+	lAda := NewLoraSenderAdapter("localhost:42069")
+
+	fmt.Println(lAda)
+
+	err := lAda.LibAdapter.SendRequestString("blub")
+	if err != nil {
+		log.Fatal("couldnnt send message")
+	}
+}
+
+func mainProgramm() {
 	fmt.Println("lorasender started")
 	if len(os.Args) < 3 {
 		usage()

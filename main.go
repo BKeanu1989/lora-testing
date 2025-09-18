@@ -62,7 +62,18 @@ func main() {
 	// 	fmt.Printf("\n---\nindex: %d, v: %s\n---\n", i, v)
 	// }
 	
-	helpers.NewBinarySender(foo.RequestString)
+	// helpers.NewBinarySender(foo.RequestString)
+	for _, v := range foo.RequestString {
+		ada := helpers.NewLoraSenderAdapter("localhost:42069")
+
+		err := ada.LibAdapter.SendRequestString(v)
+		if err != nil {
+			log.Fatal("couldlnt send message")
+		}
+		defer ada.LibAdapter.Conn.Close()
+	}
+
+	
 
 	select {
 	case <-time.After(10 * time.Second):
